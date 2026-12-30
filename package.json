@@ -1,10 +1,16 @@
 {
   "name": "seat-booking",
   "private": true,
-  "workspaces": ["api", "web"],
-  "engines": { "node": ">=22.12" },
+  "workspaces": [
+    "api",
+    "web"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "build": "npm run build -w api && npm run build -w web",
-    "typecheck": "npm run typecheck -w api && npm run typecheck -w web"
+    "typecheck": "npm run typecheck -w api && npm run typecheck -w web",
+    "test": "npm test -w api"
   }
 }

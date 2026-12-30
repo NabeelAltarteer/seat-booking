@@ -7,6 +7,8 @@ import { ErrorFilter } from './common/error.filter.js';
 import { UserGuard } from './common/user.guard.js';
 import { DbModule } from './db/db.module.js';
 import { EventsModule } from './events/events.module.js';
+import { HoldsModule } from './holds/holds.module.js';
+import { MeModule } from './me/me.module.js';
 import { HealthController } from './health/health.controller.js';
 
 @Module({
@@ -14,6 +16,8 @@ import { HealthController } from './health/health.controller.js';
     ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true, validate: parseEnv }),
     DbModule,
     EventsModule,
+    HoldsModule,
+    MeModule,
   ],
   controllers: [HealthController],
   providers: [

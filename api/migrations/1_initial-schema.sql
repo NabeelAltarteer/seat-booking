@@ -22,6 +22,9 @@ CREATE UNIQUE INDEX one_active_hold_per_user ON holds (event_id, user_id) WHERE 
 -- Workers look for overdue holds with this index.
 CREATE INDEX active_holds_by_expiry ON holds (expires_at) WHERE status = 'active';
 
+-- GET /me reads by user.
+CREATE INDEX holds_by_user ON holds (user_id);
+
 -- R1: a seat has one hold_id column, so it can never belong to two holds.
 -- The seat status is not stored. It follows from the hold:
 --   hold_id is null -> free, hold confirmed -> booked, anything else -> held.
@@ -67,6 +70,8 @@ CREATE UNIQUE INDEX one_waiting_entry_per_section
   ON waitlist_entries (event_id, user_id, section) WHERE status = 'waiting';
 CREATE INDEX waiting_entries_in_order
   ON waitlist_entries (event_id, section, seq) WHERE status = 'waiting';
+
+CREATE INDEX waitlist_entries_by_user ON waitlist_entries (user_id);
 
 CREATE TABLE idempotency_keys (
   user_id       text NOT NULL,
