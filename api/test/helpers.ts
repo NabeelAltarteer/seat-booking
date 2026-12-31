@@ -79,3 +79,38 @@ export async function waitUntil(check: () => Promise<boolean>, timeoutMs = 10_00
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
 }
+
+export const cancel = (userId: string, holdId: string) => api(userId, 'DELETE', `/holds/${holdId}`);
+
+export async function joinWaitlist(userId: string, eventId: string, section: string, count = 1) {
+  return api(userId, 'POST', `/events/${eventId}/waitlist`, { section, count });
+}
+
+/** Books the rest of the section for somebody else, so only these seats can become free. */
+export async function bookAllExcept(
+  eventId: string,
+  section: string,
+  seatIds: string[],
+  db = pool,
+): Promise<void> {
+  await db.query(
+    `WITH hold AS (
+       INSERT INTO holds (event_id, user_id, status, expires_at)
+       VALUES ($1, 'somebody else', 'confirmed', clock_timestamp()) RETURNING id
+     )
+     UPDATE seats SET hold_id = hold.id FROM hold
+     WHERE event_id = $1 AND section = $2 AND seats.id <> ALL($3)`,
+    [eventId, section, seatIds],
+  );
+}
+
+/** R1: seats that belong to more than one active hold or booking. Reads the history table. */
+export async function findDoubleOwnedSeats(eventId: string, db = pool): Promise<string[]> {
+  const { rows } = await db.query<{ seat_id: string }>(
+    `SELECT seat_id FROM hold_seats JOIN holds ON holds.id = hold_seats.hold_id
+     WHERE holds.event_id = $1 AND status IN ('active', 'confirmed')
+     GROUP BY seat_id HAVING count(*) > 1`,
+    [eventId],
+  );
+  return rows.map((row) => row.seat_id);
+}
