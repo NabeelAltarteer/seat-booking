@@ -5,7 +5,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "load": "tsx scripts/load.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.8.0",
