@@ -14,13 +14,16 @@ CREATE TABLE holds (
   status         text NOT NULL CHECK (status IN ('active', 'confirmed', 'expired', 'cancelled')),
   from_waitlist  boolean NOT NULL DEFAULT false,
   created_at     timestamptz NOT NULL DEFAULT clock_timestamp(),
-  expires_at     timestamptz NOT NULL
+  expires_at     timestamptz NOT NULL,
+  -- Cancelled while people were waiting: a worker must still offer the seats.
+  release_pending  boolean NOT NULL DEFAULT false
 );
 
 -- R2: a user has at most one active hold per event.
 CREATE UNIQUE INDEX one_active_hold_per_user ON holds (event_id, user_id) WHERE status = 'active';
--- Workers look for overdue holds with this index.
+-- Workers find their work with these two.
 CREATE INDEX active_holds_by_expiry ON holds (expires_at) WHERE status = 'active';
+CREATE INDEX holds_to_release ON holds (id) WHERE release_pending;
 
 -- GET /me reads by user.
 CREATE INDEX holds_by_user ON holds (user_id);

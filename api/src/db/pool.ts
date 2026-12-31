@@ -1,7 +1,12 @@
 import pg from 'pg';
 
 export function createPool(connectionString: string, max = 20): pg.Pool {
-  const pool = new pg.Pool({ connectionString, max });
+  const pool = new pg.Pool({
+    connectionString,
+    max,
+    // If a process freezes in the middle of a transaction, PostgreSQL ends it and frees its locks.
+    idle_in_transaction_session_timeout: 10_000,
+  });
   // Without a listener, a lost idle connection would stop the process.
   pool.on('error', (error) => console.error('PostgreSQL:', error.message));
   return pool;

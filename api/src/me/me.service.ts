@@ -2,13 +2,17 @@ import { Inject, Injectable } from '@nestjs/common';
 import type pg from 'pg';
 import { DATABASE } from '../db/db.module.js';
 import type { BookingDto } from '../holds/holds.dto.js';
-import type { ActiveHoldDto, MeDto, MyWaitlistEntryDto } from './me.dto.js';
+import { WaitlistService } from '../waitlist/waitlist.service.js';
+import type { ActiveHoldDto, MeDto } from './me.dto.js';
 
 const SEAT_IDS = `ARRAY(SELECT id FROM seats WHERE hold_id = holds.id ORDER BY section, row, number)`;
 
 @Injectable()
 export class MeService {
-  constructor(@Inject(DATABASE) private readonly pool: pg.Pool) {}
+  constructor(
+    @Inject(DATABASE) private readonly pool: pg.Pool,
+    private readonly waitlist: WaitlistService,
+  ) {}
 
   async getMe(userId: string): Promise<MeDto> {
     const [holds, bookings, waitlist, clock] = await Promise.all([
@@ -27,24 +31,13 @@ export class MeService {
          ORDER BY bookings.created_at`,
         [userId],
       ),
-      this.pool.query<MyWaitlistEntryDto>(
-        `SELECT id AS "entryId", section, count, status,
-                CASE WHEN status = 'waiting' THEN (
-                  SELECT count(*)::int FROM waitlist_entries AS ahead
-                  WHERE ahead.event_id = mine.event_id AND ahead.section = mine.section
-                    AND ahead.status = 'waiting' AND ahead.seq <= mine.seq
-                ) END AS position
-         FROM waitlist_entries AS mine
-         WHERE user_id = $1 AND status <> 'cancelled'
-         ORDER BY seq`,
-        [userId],
-      ),
+      this.waitlist.listForUser(userId),
       this.pool.query<{ serverTime: Date }>('SELECT clock_timestamp() AS "serverTime"'),
     ]);
     return {
       activeHold: holds.rows[0] ?? null,
       bookings: bookings.rows,
-      waitlist: waitlist.rows,
+      waitlist,
       serverTime: clock.rows[0]!.serverTime,
     };
   }

@@ -75,8 +75,14 @@ export class HoldsService {
       if (hold.status !== 'active') throw holdNotActive(hold.status);
       if (hold.isOverdue) throw holdNotActive('expired');
 
-      await tx.query(`UPDATE holds SET status = 'cancelled' WHERE id = $1`, [holdId]);
-      await freeSeats(tx, holdId);
+      // With people waiting, the seats stay with this hold until a worker offers them.
+      // Otherwise somebody else could take them first. With nobody waiting, they are free now.
+      const isWaitedFor = await this.isWaitedFor(tx, holdId);
+      await tx.query(
+        `UPDATE holds SET status = 'cancelled', release_pending = $2 WHERE id = $1`,
+        [holdId, isWaitedFor],
+      );
+      if (!isWaitedFor) await freeSeats(tx, holdId);
     });
   }
 
@@ -102,6 +108,16 @@ export class HoldsService {
       [holdId],
     );
     return { status: rows[0].status, isOverdue: clock.rows[0]!.isOverdue };
+  }
+
+  /** Is anybody waiting for a section of this hold? */
+  private async isWaitedFor(tx: pg.PoolClient, holdId: string): Promise<boolean> {
+    const { rowCount } = await tx.query(
+      `SELECT 1 FROM seats JOIN waitlist_entries AS entry USING (event_id, section)
+       WHERE seats.hold_id = $1 AND entry.status = 'waiting' LIMIT 1`,
+      [holdId],
+    );
+    return rowCount !== 0;
   }
 
   private async hasActiveHold(tx: pg.PoolClient, eventId: string, userId: string) {

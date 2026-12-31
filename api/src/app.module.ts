@@ -9,6 +9,7 @@ import { DbModule } from './db/db.module.js';
 import { EventsModule } from './events/events.module.js';
 import { HoldsModule } from './holds/holds.module.js';
 import { MeModule } from './me/me.module.js';
+import { WaitlistModule } from './waitlist/waitlist.module.js';
 import { HealthController } from './health/health.controller.js';
 
 @Module({
@@ -18,6 +19,7 @@ import { HealthController } from './health/health.controller.js';
     EventsModule,
     HoldsModule,
     MeModule,
+    WaitlistModule,
   ],
   controllers: [HealthController],
   providers: [
