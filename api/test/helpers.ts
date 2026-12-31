@@ -7,6 +7,8 @@ const API_URL = process.env.API_URL ?? 'http://localhost:8080';
 export const DATABASE_URL =
   process.env.DATABASE_URL ?? 'postgres://booking:booking@127.0.0.1:55432/booking';
 
+export const REDIS_URL = process.env.REDIS_URL ?? 'redis://127.0.0.1:56379';
+
 export const pool = createPool(DATABASE_URL);
 
 /** Every test gets its own event, so tests do not disturb each other or the demo event. */
@@ -21,6 +23,7 @@ export const newUser = () => `user-${randomUUID()}`;
 export interface ApiResult {
   status: number;
   body: any; // tests read whatever the API sent
+  text: string;
   headers: Headers;
   instance: string | null;
 }
@@ -41,13 +44,20 @@ export async function api(
   return {
     status: response.status,
     body: text === '' ? null : JSON.parse(text),
+    text,
     headers: response.headers,
     instance: response.headers.get('X-Instance'),
   };
 }
 
-export const hold = (userId: string, eventId: string, seatIds: string[]) =>
-  api(userId, 'POST', `/events/${eventId}/holds`, { seatIds });
+export const hold = (userId: string, eventId: string, seatIds: string[], key?: string) =>
+  api(
+    userId,
+    'POST',
+    `/events/${eventId}/holds`,
+    { seatIds },
+    key === undefined ? {} : { 'Idempotency-Key': key },
+  );
 
 export async function seatStatus(userId: string, eventId: string, seatId: string) {
   const { body } = await api(userId, 'GET', `/events/${eventId}/seats`);
