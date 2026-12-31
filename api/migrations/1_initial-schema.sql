@@ -77,8 +77,8 @@ CREATE TABLE idempotency_keys (
   user_id       text NOT NULL,
   key           text NOT NULL,
   request_hash  text NOT NULL,
-  status_code   int,   -- null only while the first request is still running
-  response      jsonb,
+  error_status  int,   -- null when the request succeeded
+  response      json,  -- not jsonb, which would change the order of the fields
   created_at    timestamptz NOT NULL DEFAULT clock_timestamp(),
   PRIMARY KEY (user_id, key)
 );

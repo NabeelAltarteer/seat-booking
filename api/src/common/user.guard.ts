@@ -33,7 +33,7 @@ export const UserId = createParamDecorator((_data: unknown, context: ExecutionCo
   readUserId(context.switchToHttp().getRequest<Request>()),
 );
 
-function readUserId(request: Request): string {
+export function readUserId(request: Request): string {
   const userId = decode(request.header('x-user-id') ?? '').trim();
   if (userId === '' || [...userId].length > 50) {
     throw invalidRequest('The X-User-Id header must have 1 to 50 characters');

@@ -19,6 +19,11 @@ export class AppError extends HttpException {
     super(body, status);
     this.body = body;
   }
+
+  /** Builds the error again from a saved response. */
+  static fromBody(status: number, { error: { code, message, ...extra } }: ErrorBody): AppError {
+    return new AppError(status, code, message, extra);
+  }
 }
 
 export const invalidRequest = (message: string) => new AppError(400, 'INVALID_REQUEST', message);

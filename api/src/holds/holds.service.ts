@@ -10,60 +10,62 @@ import type { BookingDto, HoldDto } from './holds.dto.js';
 
 type HoldStatus = 'active' | 'confirmed' | 'expired' | 'cancelled';
 
+/** Create and confirm run inside the transaction of the IdempotencyService. */
 @Injectable()
 export class HoldsService {
   constructor(@Inject(DATABASE) private readonly pool: pg.Pool) {}
 
   /** R3: holds all the seats or none of them. */
-  create(eventId: string, userId: string, seatIds: string[]): Promise<HoldDto> {
-    return inTransaction(this.pool, async (tx) => {
-      // Lock the seats. A second request for the same seat waits here, and then sees that
-      // it is taken. Everybody locks in the same order, so two requests cannot deadlock.
-      const { rows: seats } = await tx.query<{ id: string; hold_id: string | null }>(
-        `SELECT id, hold_id FROM seats
-         WHERE event_id = $1 AND id = ANY($2)
-         ORDER BY id FOR UPDATE`,
-        [eventId, seatIds],
-      );
-      if (seats.length < seatIds.length) await this.failUnknownSeats(tx, eventId);
+  async create(
+    tx: pg.PoolClient,
+    eventId: string,
+    userId: string,
+    seatIds: string[],
+  ): Promise<HoldDto> {
+    // Lock the seats. A second request for the same seat waits here, and then sees that
+    // it is taken. Everybody locks in the same order, so two requests cannot deadlock.
+    const { rows: seats } = await tx.query<{ id: string; hold_id: string | null }>(
+      `SELECT id, hold_id FROM seats
+       WHERE event_id = $1 AND id = ANY($2)
+       ORDER BY id FOR UPDATE`,
+      [eventId, seatIds],
+    );
+    if (seats.length < seatIds.length) await this.failUnknownSeats(tx, eventId);
 
-      // Checked before the seats, so a user who asks again for their own seats
-      // reads "you already have a hold" instead of "not free".
-      if (await this.hasActiveHold(tx, eventId, userId)) throw activeHoldExists();
+    // Checked before the seats, so a user who asks again for their own seats
+    // reads "you already have a hold" instead of "not free".
+    if (await this.hasActiveHold(tx, eventId, userId)) throw activeHoldExists();
 
-      const unavailable = seats.filter((seat) => seat.hold_id !== null).map((seat) => seat.id);
-      if (unavailable.length > 0) {
-        throw new AppError(409, 'SEAT_UNAVAILABLE', `Not free: ${unavailable.join(', ')}`, {
-          unavailable,
-        });
-      }
+    const unavailable = seats.filter((seat) => seat.hold_id !== null).map((seat) => seat.id);
+    if (unavailable.length > 0) {
+      throw new AppError(409, 'SEAT_UNAVAILABLE', `Not free: ${unavailable.join(', ')}`, {
+        unavailable,
+      });
+    }
 
-      const hold = await insertHold(tx, { eventId, userId, seatIds, fromWaitlist: false });
-      // The unique index decides when one user sends two requests at the same moment.
-      if (!hold) throw activeHoldExists();
-      return { holdId: hold.id, seatIds, status: 'active', expiresAt: hold.expiresAt };
-    });
+    const hold = await insertHold(tx, { eventId, userId, seatIds, fromWaitlist: false });
+    // The unique index decides when one user sends two requests at the same moment.
+    if (!hold) throw activeHoldExists();
+    return { holdId: hold.id, seatIds, status: 'active', expiresAt: hold.expiresAt };
   }
 
   /** R5: works only while the hold is active and not past its expiry time. */
-  confirm(holdId: string, userId: string): Promise<BookingDto> {
-    return inTransaction(this.pool, async (tx) => {
-      const hold = await this.lockHold(tx, holdId, userId);
-      if (hold.status === 'expired' || (hold.status === 'active' && hold.isOverdue)) {
-        throw new AppError(409, 'HOLD_EXPIRED', 'This hold has expired');
-      }
-      if (hold.status !== 'active') throw holdNotActive(hold.status);
+  async confirm(tx: pg.PoolClient, holdId: string, userId: string): Promise<BookingDto> {
+    const hold = await this.lockHold(tx, holdId, userId);
+    if (hold.status === 'expired' || (hold.status === 'active' && hold.isOverdue)) {
+      throw new AppError(409, 'HOLD_EXPIRED', 'This hold has expired');
+    }
+    if (hold.status !== 'active') throw holdNotActive(hold.status);
 
-      // The seats keep pointing at this hold, so they turn from held to booked.
-      await tx.query(`UPDATE holds SET status = 'confirmed' WHERE id = $1`, [holdId]);
-      const { rows } = await tx.query<BookingDto>(
-        `INSERT INTO bookings (hold_id) VALUES ($1)
-         RETURNING id AS "bookingId",
-           ARRAY(SELECT id FROM seats WHERE hold_id = $1 ORDER BY section, row, number) AS "seatIds"`,
-        [holdId],
-      );
-      return rows[0]!;
-    });
+    // The seats keep pointing at this hold, so they turn from held to booked.
+    await tx.query(`UPDATE holds SET status = 'confirmed' WHERE id = $1`, [holdId]);
+    const { rows } = await tx.query<BookingDto>(
+      `INSERT INTO bookings (hold_id) VALUES ($1)
+       RETURNING id AS "bookingId",
+         ARRAY(SELECT id FROM seats WHERE hold_id = $1 ORDER BY section, row, number) AS "seatIds"`,
+      [holdId],
+    );
+    return rows[0]!;
   }
 
   /** R6: the user gives the seats back. */
