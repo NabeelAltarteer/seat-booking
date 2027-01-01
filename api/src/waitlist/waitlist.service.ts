@@ -62,7 +62,11 @@ export class WaitlistService {
       [entryId, userId],
     );
     if (rows.length === 0) throw notFound;
-    throw new AppError(409, 'ALREADY_OFFERED', 'You already have an offer. Cancel the hold instead');
+    throw new AppError(
+      409,
+      'ALREADY_OFFERED',
+      'You already have an offer. Cancel the hold instead',
+    );
   }
 
   /** The waiting and offered entries of a user, for GET /me. */

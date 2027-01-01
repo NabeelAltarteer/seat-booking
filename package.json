@@ -11,7 +11,17 @@
   "scripts": {
     "build": "npm run build -w api && npm run build -w web",
     "typecheck": "npm run typecheck -w api && npm run typecheck -w web",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "npm test -w api",
     "load": "npm run load -w api --"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.10.3",
+    "typescript-eslint": "^8.79.0"
   }
 }

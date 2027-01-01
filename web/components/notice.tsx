@@ -10,9 +10,7 @@ export function Notice({ content, onClose }: { content: NoticeContent; onClose: 
   const isError = content instanceof Error;
   return (
     <div role="alert" className={isError ? 'notice error' : 'notice'}>
-      <span>
-        {isError ? <ErrorText error={content} /> : t[content]}
-      </span>
+      <span>{isError ? <ErrorText error={content} /> : t[content]}</span>
       <button onClick={onClose}>{t.close}</button>
     </div>
   );

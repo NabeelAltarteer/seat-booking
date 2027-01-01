@@ -73,6 +73,14 @@ correct, but the answers are slow: the 95th percentile was between 3 and 12 seco
 Double bookings are counted with SQL, from the bookings and the seats each hold was given. The check does not use
 `seats.hold_id`, the column that prevents them. With the seat lock removed on purpose, it found 17.
 
+## Checks
+
+`npm run lint`, `npm run format:check` and `npm run typecheck` check the code. GitHub Actions runs them for every
+push, together with the tests against the real services and a check for known serious problems in the packages
+([ci.yml](.github/workflows/ci.yml)).
+
+Every API response has an `X-Request-Id`. When a request fails with a 500, the API log has an entry with the same id.
+
 ## Where each rule is
 
 | Rule | Code |
@@ -127,12 +135,15 @@ the next request. The price is many reads, which is also the first thing that br
 
 ## What was skipped, and why
 
-- **Login:** the task identifies users by a header.
+- **Login:** the task identifies users by a header, so anybody can use any name. This must change before production.
+- **HTTPS, and a real database password:** this setup is for local use. Both belong to the deployment.
+- **Rate limits on other routes:** only hold requests are limited, as the task asks.
+- **Pagination:** the seat map needs all its seats, and `/me` only lists what one user has.
 - **Automated tests for the page:** the time went into the booking rules. The page was checked by hand in a browser,
   in both languages.
 - **A job queue such as BullMQ:** the workers check PostgreSQL instead. [DESIGN.md](DESIGN.md) explains why.
 - **Deleting old idempotency keys:** they stop working after 24 hours, but the rows stay in the table.
-- **Metrics and alerts:** only described in DESIGN.md. The services have a health check and write errors to the log.
+- **Metrics and alerts:** only described in DESIGN.md. The services have a health check, and errors are in the log.
 
 ## With more time
 

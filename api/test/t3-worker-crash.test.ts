@@ -60,7 +60,11 @@ test('T3: a worker dies after any of its writes, then restarts: one offer per en
   await inTransaction(db, (tx) =>
     insertHold(tx, { eventId: EVENT, userId: 'owner', seatIds, fromWaitlist: false }),
   );
-  for (const [userId, count] of [['ann', 2], ['bob', 2], ['carl', 1]]) {
+  for (const [userId, count] of [
+    ['ann', 2],
+    ['bob', 2],
+    ['carl', 1],
+  ]) {
     await db.query(
       `INSERT INTO waitlist_entries (event_id, user_id, section, count) VALUES ($1, $2, 'A', $3)`,
       [EVENT, userId, count],

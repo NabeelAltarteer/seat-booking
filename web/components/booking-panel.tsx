@@ -83,12 +83,7 @@ export function BookingPanel({ userId }: { userId: string }) {
         </section>
       )}
 
-      <SeatMap
-        seats={seats}
-        selected={selected}
-        canPick={!activeHold}
-        onToggle={togglePicked}
-      />
+      <SeatMap seats={seats} selected={selected} canPick={!activeHold} onToggle={togglePicked} />
 
       <WaitlistPanel
         sections={[...new Set(seats.map((seat) => seat.section))]}

@@ -78,10 +78,10 @@ export class HoldsService {
       // With people waiting, the seats stay with this hold until a worker offers them.
       // Otherwise somebody else could take them first. With nobody waiting, they are free now.
       const isWaitedFor = await this.isWaitedFor(tx, holdId);
-      await tx.query(
-        `UPDATE holds SET status = 'cancelled', release_pending = $2 WHERE id = $1`,
-        [holdId, isWaitedFor],
-      );
+      await tx.query(`UPDATE holds SET status = 'cancelled', release_pending = $2 WHERE id = $1`, [
+        holdId,
+        isWaitedFor,
+      ]);
       if (!isWaitedFor) await freeSeats(tx, holdId);
     });
   }
