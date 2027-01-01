@@ -8,7 +8,9 @@ This copy was made from the original log by a script. It changes only this:
   to the task document are replaced by words in [brackets].
 - Left out: Claude Code's own instructions and settings, its internal reasoning, its to-do list and recap calls, tool
   and writing-guide loading, and the result of the first command, which contains the task document.
-- Tool results longer than 4000 characters are cut in the middle and marked. Commands and messages are complete.
+- Tool results longer than 4000 characters are cut in the middle and marked. Commands are complete.
+- A few short progress messages of the AI are missing,
+  because the original log file does not contain them.
 
 The conversation itself was not edited.
 
