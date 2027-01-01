@@ -12,27 +12,37 @@ interface SeatMapProps {
 
 const STATUSES = ['free', 'selected', 'mine', 'held', 'booked'] as const;
 
+const SEAT = 'size-7 rounded border text-xs';
+const LOOKS = {
+  free: 'border-neutral-600 bg-white',
+  selected: 'border-neutral-600 bg-blue-700 text-white',
+  mine: 'border-2 border-green-700 bg-green-300',
+  held: 'border-neutral-600 bg-amber-200',
+  booked: 'border-neutral-600 bg-neutral-600 text-white',
+};
+
 export function SeatMap({ seats, selected, canPick, onToggle }: SeatMapProps) {
   const t = useTexts();
   const sections = [...new Set(seats.map((seat) => seat.section))];
   return (
     <section aria-label={t.seats}>
-      <ul className="legend">
+      <ul className="my-4 flex flex-wrap gap-4">
         {STATUSES.map((status) => (
           <li key={status}>
-            <span className={`seat ${status}`} aria-hidden /> {t.status[status]}
+            <span className={`inline-block align-middle ${SEAT} ${LOOKS[status]}`} aria-hidden />{' '}
+            {t.status[status]}
           </li>
         ))}
       </ul>
-      <div className="sections">
+      <div className="flex flex-wrap gap-6">
         {sections.map((section) => (
-          <div key={section} className="section">
-            <h3>
+          <div key={section}>
+            <h3 className="mb-1 font-bold">
               {t.section} {section}
             </h3>
             {Array.from({ length: 10 }, (_, i) => i + 1).map((row) => (
-              <div key={row} className="row">
-                <span className="row-label" title={`${t.row} ${row}`}>
+              <div key={row} className="mb-[3px] flex gap-[3px]">
+                <span className="w-6 text-neutral-600" title={`${t.row} ${row}`}>
                   {row}
                 </span>
                 {seats
@@ -73,7 +83,7 @@ const SeatButton = memo(function SeatButton({
   const look = isSelected ? 'selected' : seat.status;
   return (
     <button
-      className={`seat ${look}`}
+      className={`${SEAT} p-0 disabled:opacity-100 ${LOOKS[look]}`}
       disabled={!canPick || seat.status !== 'free'}
       aria-pressed={isSelected}
       aria-label={`${seat.seatId} ${t.status[look]}`}

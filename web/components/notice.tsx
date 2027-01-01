@@ -8,8 +8,12 @@ export type NoticeContent = Error | 'holdEnded' | 'booked';
 export function Notice({ content, onClose }: { content: NoticeContent; onClose: () => void }) {
   const t = useTexts();
   const isError = content instanceof Error;
+  const look = isError ? 'border-red-700 bg-red-50' : 'border-neutral-400 bg-green-50';
   return (
-    <div role="alert" className={isError ? 'notice error' : 'notice'}>
+    <div
+      role="alert"
+      className={`my-4 flex items-center justify-between gap-3 rounded-md border p-3 ${look}`}
+    >
       <span>{isError ? <ErrorText error={content} /> : t[content]}</span>
       <button onClick={onClose}>{t.close}</button>
     </div>

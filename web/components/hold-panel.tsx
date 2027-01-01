@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ActiveHold } from '../lib/api';
 import { useTexts } from '../lib/language-context';
+import { Panel } from './panel';
 import { SeatIds } from './seat-ids';
 
 interface HoldPanelProps {
@@ -15,8 +16,8 @@ interface HoldPanelProps {
 export function HoldPanel({ hold, clockOffset, isBusy, onConfirm, onCancel }: HoldPanelProps) {
   const t = useTexts();
   return (
-    <section className={hold.fromWaitlist ? 'panel offer' : 'panel'}>
-      <h2 role={hold.fromWaitlist ? 'alert' : undefined}>
+    <Panel isOffer={hold.fromWaitlist}>
+      <h2 className="text-xl font-bold" role={hold.fromWaitlist ? 'alert' : undefined}>
         {hold.fromWaitlist ? t.offerTitle : t.holdTitle}
       </h2>
       <p>
@@ -31,7 +32,7 @@ export function HoldPanel({ hold, clockOffset, isBusy, onConfirm, onCancel }: Ho
       <button disabled={isBusy} onClick={onCancel}>
         {t.cancel}
       </button>
-    </section>
+    </Panel>
   );
 }
 
@@ -44,7 +45,7 @@ function Countdown({ expiresAt, clockOffset }: { expiresAt: string; clockOffset:
   const left = Math.max(0, Math.ceil((Date.parse(expiresAt) - now - clockOffset) / 1000));
   const seconds = String(left % 60).padStart(2, '0');
   return (
-    <strong dir="ltr" className="countdown">
+    <strong dir="ltr" className="text-2xl tabular-nums">
       {Math.floor(left / 60)}:{seconds}
     </strong>
   );

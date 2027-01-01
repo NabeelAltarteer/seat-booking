@@ -4,6 +4,7 @@ import { useTexts } from '../lib/language-context';
 import { useActions, useMe, useSeats } from '../lib/use-booking';
 import { HoldPanel } from './hold-panel';
 import { Notice, type NoticeContent } from './notice';
+import { Panel } from './panel';
 import { SeatIds } from './seat-ids';
 import { SeatMap } from './seat-map';
 import { WaitlistPanel } from './waitlist-panel';
@@ -58,7 +59,7 @@ export function BookingPanel({ userId }: { userId: string }) {
           onCancel={() => cancel.mutate(activeHold.holdId, report)}
         />
       ) : (
-        <section className="panel">
+        <Panel>
           <p>{t.chooseSeats}</p>
           <p>
             {t.selected}: <SeatIds ids={selected} />
@@ -80,7 +81,7 @@ export function BookingPanel({ userId }: { userId: string }) {
           >
             {t.hold}
           </button>
-        </section>
+        </Panel>
       )}
 
       <SeatMap seats={seats} selected={selected} canPick={!activeHold} onToggle={togglePicked} />
@@ -93,17 +94,17 @@ export function BookingPanel({ userId }: { userId: string }) {
         onLeave={(entryId) => leaveWaitlist.mutate(entryId, report)}
       />
 
-      <section className="panel">
-        <h2>{t.bookings}</h2>
+      <Panel>
+        <h2 className="text-xl font-bold">{t.bookings}</h2>
         {me.bookings.length === 0 && <p>{t.noBookings}</p>}
-        <ul>
+        <ul className="list-disc ps-6">
           {me.bookings.map((booking) => (
             <li key={booking.bookingId}>
               <SeatIds ids={booking.seatIds} />
             </li>
           ))}
         </ul>
-      </section>
+      </Panel>
     </>
   );
 }

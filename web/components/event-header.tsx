@@ -19,8 +19,8 @@ export function EventHeader() {
   if (error) return <p role="alert">{t.errors.NETWORK}</p>;
   if (!event) return <p>{t.loading}</p>;
   return (
-    <header>
-      <h1>
+    <header className="mb-3 space-y-3">
+      <h1 className="text-3xl font-bold">
         <bdi>{event.name}</bdi>
       </h1>
       <p>

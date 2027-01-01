@@ -11,7 +11,7 @@ export function NameForm({ userId, onSave }: NameFormProps) {
   const [name, setName] = useState(userId);
   return (
     <form
-      className="line"
+      className="flex flex-wrap items-center gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         if (name.trim()) onSave(name.trim());

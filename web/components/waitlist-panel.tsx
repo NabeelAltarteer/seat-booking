@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { WaitlistEntry } from '../lib/api';
 import { useTexts } from '../lib/language-context';
+import { Panel } from './panel';
 
 interface WaitlistPanelProps {
   sections: string[];
@@ -16,11 +17,11 @@ export function WaitlistPanel({ sections, entries, isBusy, onJoin, onLeave }: Wa
   const [count, setCount] = useState(1);
   const waiting = entries.filter((entry) => entry.status === 'waiting');
   return (
-    <section className="panel">
-      <h2>{t.waitlist}</h2>
+    <Panel>
+      <h2 className="text-xl font-bold">{t.waitlist}</h2>
       <p>{t.waitlistHelp}</p>
       <form
-        className="line"
+        className="flex flex-wrap items-center gap-3"
         onSubmit={(event) => {
           event.preventDefault();
           onJoin(section, count);
@@ -44,7 +45,7 @@ export function WaitlistPanel({ sections, entries, isBusy, onJoin, onLeave }: Wa
         </label>
         <button disabled={isBusy}>{t.joinWaitlist}</button>
       </form>
-      <ul>
+      <ul className="list-disc space-y-2 ps-6">
         {waiting.map((entry) => (
           <li key={entry.entryId}>
             {t.section} {entry.section} · {t.seats}: {entry.count} · {t.position}:{' '}
@@ -55,6 +56,6 @@ export function WaitlistPanel({ sections, entries, isBusy, onJoin, onLeave }: Wa
           </li>
         ))}
       </ul>
-    </section>
+    </Panel>
   );
 }

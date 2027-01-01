@@ -1,7 +1,7 @@
 # Seat booking
 
 A small service where people hold seats for an event, confirm them, or wait for seats that are released.
-NestJS, PostgreSQL, Redis, Next.js. How it works and why: [DESIGN.md](DESIGN.md).
+NestJS, PostgreSQL, Redis, Next.js, Tailwind CSS. How it works and why: [DESIGN.md](DESIGN.md).
 
 ## Run it
 
@@ -120,6 +120,10 @@ the next request. The price is many reads, which is also the first thing that br
 - Repeating a request with the same `Idempotency-Key` does not count.
 - Without Redis the limit cannot be checked, so new holds answer 503. Everything else keeps working.
 - T4 counts a request as accepted when the answer is not 429.
+- There is also a limit per network address for all routes, in [nginx.conf](nginx.conf): 600 requests per minute, or
+  about 5 open pages. Private addresses are not limited, because the tests and the load script send everything from
+  one computer. nginx trusts the address that the web page forwards, so a visitor can send a false one. In
+  production, the proxy in front must overwrite `X-Forwarded-For`.
 
 **Repeated requests**
 - Errors such as `SEAT_UNAVAILABLE` are saved and repeated for 24 hours too. Use a new key to really try again.
@@ -131,13 +135,13 @@ the next request. The price is many reads, which is also the first thing that br
 - `/me` is not limited to one event. It also returns `serverTime`, so the countdown does not depend on the clock of
   the user's device.
 - Error codes added to the ones in the task: `EVENT_NOT_FOUND`, `WAITLIST_ENTRY_NOT_FOUND`, `ALREADY_OFFERED`,
-  `SERVICE_UNAVAILABLE`, `INTERNAL_ERROR`.
+  `TOO_MANY_REQUESTS`, `SERVICE_UNAVAILABLE`, `INTERNAL_ERROR`.
 
 ## What was skipped, and why
 
 - **Login:** the task identifies users by a header, so anybody can use any name. This must change before production.
-- **HTTPS, and a real database password:** this setup is for local use. Both belong to the deployment.
-- **Rate limits on other routes:** only hold requests are limited, as the task asks.
+- **HTTPS, and a real database password:** this setup is for local use. Both belong to the deployment. The HSTS
+  header is ready, and is sent when a proxy in front reports HTTPS.
 - **Pagination:** the seat map needs all its seats, and `/me` only lists what one user has.
 - **Automated tests for the page:** the time went into the booking rules. The page was checked by hand in a browser,
   in both languages.
@@ -179,3 +183,6 @@ The code was written with Claude Code. These are its real mistakes, and how each
 8. **A check of the event time in other time zones checked nothing.** The zone setting never reached the script, so
    each run used the computer's own zone. *Found by* three zones printing the same time. *Fix:* set the zone inside
    the script. Dubai, Tokyo and New York are then correct.
+9. **The first check of the limit per address proved nothing.** It started 300 separate `curl` programs, which was too
+   slow to reach the limit, so nothing was refused. *Found by* seeing only 200 answers where 429 was expected.
+   *Fix:* all requests from one program at once. Then most of them were refused.

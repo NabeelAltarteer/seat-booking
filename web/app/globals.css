@@ -1,121 +1,19 @@
-/* Only logical properties (inline-start, not left), so Arabic needs no extra rules. */
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
-  color: #1a1a1a;
-  background: #fff;
-}
-html[lang='ar'] body {
-  line-height: 1.8;
-}
-main {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 16px;
-}
-h1 {
-  margin: 0;
-}
-button,
-input,
-select {
-  font: inherit;
-  padding: 4px 12px;
-}
-.language {
-  float: inline-end;
-}
-.line {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-}
-.panel,
-.notice {
-  border: 1px solid #bbb;
-  border-radius: 6px;
-  padding: 12px;
-  margin-block: 16px;
-}
-.panel h2 {
-  margin: 0;
-  font-size: 1.2rem;
-}
-.panel.offer {
-  border: 3px solid #1b7f3b;
-  background: #e9f8ee;
-}
-.notice {
-  display: flex;
-  gap: 12px;
-  justify-content: space-between;
-  align-items: center;
-  background: #e9f8ee;
-}
-.notice.error {
-  background: #fdecea;
-  border-color: #b3261e;
-}
-.countdown {
-  font-size: 1.4rem;
-  font-variant-numeric: tabular-nums;
-}
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  list-style: none;
-  padding: 0;
-}
-.legend .seat {
-  display: inline-block;
-  vertical-align: middle;
-}
-.sections {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-}
-.section h3 {
-  margin: 0 0 4px;
-}
-.row {
-  display: flex;
-  gap: 3px;
-  margin-bottom: 3px;
-}
-.row-label {
-  width: 24px;
-  color: #555;
-}
-.seat {
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  font-size: 12px;
-  border: 1px solid #555;
-  border-radius: 4px;
-  color: #1a1a1a;
-  background: #fff;
-}
-button.seat.free,
-button.seat.selected {
-  cursor: pointer;
-}
-.seat.selected {
-  background: #1f5fbf;
-  color: #fff;
-}
-.seat.mine {
-  background: #8fd6a5;
-  border: 2px solid #1b7f3b;
-}
-.seat.held {
-  background: #ffd98a;
-}
-.seat.booked {
-  background: #666;
-  color: #fff;
+@import 'tailwindcss';
+
+/* Base styles for plain elements. Everything else uses Tailwind classes in the components. */
+@layer base {
+  body {
+    @apply bg-white leading-normal text-neutral-900;
+  }
+  html[lang='ar'] body {
+    line-height: 1.8;
+  }
+  button,
+  input,
+  select {
+    @apply rounded border border-neutral-500 px-3 py-1;
+  }
+  button {
+    @apply bg-neutral-100 enabled:cursor-pointer disabled:opacity-50;
+  }
 }

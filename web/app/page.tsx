@@ -23,9 +23,9 @@ export default function Page() {
 
   return (
     <TextsContext value={t}>
-      <main>
+      <main className="mx-auto max-w-[1100px] p-4">
         <button
-          className="language"
+          className="float-end"
           lang={language === 'ar' ? 'en' : 'ar'}
           onClick={() => setLanguage(language === 'ar' ? 'en' : 'ar')}
         >
