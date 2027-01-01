@@ -1,6 +1,7 @@
 # AI session log
 
 The Claude Code session that built this project, in order. Model: Claude Opus 5.6.
+The session continues in [part 2](ai-session-log-2.md).
 
 This copy was made from the original log by a script. It changes only this:
 
