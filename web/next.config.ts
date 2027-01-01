@@ -15,7 +15,15 @@ const securityHeaders = [
 
 const config: NextConfig = {
   poweredByHeader: false,
-  headers: async () => [{ source: '/((?!api/).*)', headers: securityHeaders }],
+  headers: async () => [
+    { source: '/((?!api/).*)', headers: securityHeaders },
+    {
+      // HSTS is only valid over HTTPS. A proxy that ends HTTPS sets this request header.
+      source: '/((?!api/).*)',
+      has: [{ type: 'header', key: 'x-forwarded-proto', value: 'https' }],
+      headers: [{ key: 'Strict-Transport-Security', value: 'max-age=31536000' }],
+    },
+  ],
   output: 'standalone',
   outputFileTracingRoot: path.join(import.meta.dirname, '..'), // npm workspaces root
   // The browser only talks to this server, so the API needs no CORS setup.
